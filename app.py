@@ -78,7 +78,7 @@ from market_symbols import DISPLAY_BENCHMARKS
 from theme_rotation import analyze_rotation, related_themes, missing_theme_members
 from watchtower import follow_plan, focus_plan, FOLLOW_LIMIT, FOCUS_LIMIT
 from crescent_charts import candles
-from rotation_themes import THEMES
+from rotation_themes import V74_THEMES as THEMES
 
 st.set_page_config(page_title='Crescent Trade Terminal — BETA',page_icon='🌙',
                    layout='wide',initial_sidebar_state='collapsed')

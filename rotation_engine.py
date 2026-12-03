@@ -127,3 +127,22 @@ def leader_table(stocks, symbols, min_dollars=5_000_000, max_extension=2.0):
     f.loc[eligible & f['Extension ATR'].gt(max_extension),'Review']='Extended — wait for setup'
     f.loc[~f['Complete 10D'].eq(True),'Review']='Data incomplete'
     return f.sort_values(['Leader score','5D %'],ascending=False,na_position='last')
+
+
+def strength_metrics(stocks, themes, horizon):
+    """Rank on the chosen horizon's coverage, independently of lifecycle history."""
+    returns = stocks.set_index('Symbol').get(f'{horizon}D %', pd.Series(dtype=float))
+    rows = []
+    for theme in themes:
+        members = list(dict.fromkeys(symbol.strip().upper() for symbol in theme['symbols']))
+        values = returns.reindex(members).replace([np.inf, -np.inf], np.nan).dropna()
+        minimum = min(3, len(members))
+        eligible = minimum >= 2 and len(values) >= minimum and len(values) >= .7 * len(members)
+        rows.append({'Theme': theme['name'], 'Group': theme['group'], 'Members': len(members),
+                     'Covered': len(values), 'Return': values.mean() if eligible else np.nan,
+                     'Rising': int(values.gt(0).sum()), 'ETF proxy': theme.get('proxy', ''),
+                     'Source': theme.get('source', ''), 'Effective from': theme.get('effective_from', '')})
+    result = pd.DataFrame(rows, columns=['Theme', 'Group', 'Members', 'Covered', 'Return',
+        'Rising', 'ETF proxy', 'Source', 'Effective from'])
+    result['Rank'] = result['Return'].rank(ascending=False, method='min')
+    return result.sort_values(['Rank', 'Theme'], na_position='last')

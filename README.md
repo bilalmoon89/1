@@ -86,21 +86,19 @@ The Terminal page has a market brief above the market strip. It opens collapsed 
 
 Completed daily candles change once per trading day, so a finished load no longer has to be repeated.
 
-- **Rotation** and **VCP & PEG** keep their last finished load on the server. Opening the page again, in any tab or after following a header link, shows that result immediately until the next session closes. **Refresh** / **Run setup scan** forces a new load.
+- **Rotation** and **VCP & PEG** keep their last finished load on the server. Opening the page again, in any tab or after following a header link, shows that result immediately until the next session closes. **Reload data** and **Run setup scan** start new loads on their respective pages.
 - Price batches that already contain the latest completed session are kept until the next close instead of 20 minutes.
 - If Yahoo has not published the latest session yet, the page says so and the result is kept for 30 minutes only, so a later visit picks up the new candles.
 - The Rotation page is more compact: one control row, two-line theme cards, smaller sector and group pills, eight themes per column.
 
-## Theme Rotation page (7.10.0)
+## Theme Rotation in BETA
 
-Open `?view=rotation` from the **Rotation** header link. It brings the theme rotation from the original Crescent scanner into this terminal, with the 100-basket catalog (553 stocks).
+Open **Rotation** in the Crescent Trade Terminal BETA header and select **Load rotation**. The default **Strength** view ranks equal-weight basket returns with a shared zero line. Search and the **All**, **Gainers**, and **Losers** filters preserve the displayed ranks and bar scale. **Covered** shows valid prices out of all constituents. **Rising** shows positive returns out of the covered members.
 
-- **Period**: today, 2 days, 1 week or 1 month, measured against SPY, QQQ or IWM on completed daily candles.
-- **Three columns**: Leading (sustained strength), Heating (new strength in the last two sessions) and Cooling (leaders losing pace). Each theme has one state, shown the same way on cards, in the table and in the export.
-- **Cards** show the return, relative strength, share of members rising, coverage, how far the theme moved in rank against its 10-session rank, and its three strongest members.
-- **Sector and group strips** show the 11 sector ETFs and the 12 market groups for the chosen period.
-- **Explore a theme** lists its members with a leader score, a review label, and the same `TIGHT · 8 EMA` / `EXTENDED` label used on Liquid Uptrend.
-- A theme is ranked only with at least 3 members and 70% of them on the latest session.
+- **Period** offers today, 2 days, 1 week, and 1 month. Strength ranking requires at least 70% coverage and three valid members, or both members of a two-company basket. The **Cards** and **Table** views keep their separate lifecycle and relative-strength criteria.
+- **Today** uses the premarket price versus the prior regular close from 4:00 to 9:30 ET on exchange trading days. At the regular open it switches to the regular-session price versus that close. Following the close the page shows dated, completed daily data. A missing session price leaves the session reading unavailable.
+- **Price sources** are Yahoo extended-hours five-minute bars for premarket, TradingView screener snapshots for regular-session stocks, and Yahoo regular-session bars for ETF gaps. Session data may be delayed, sparse, or blocked by provider limits. A baseline older than the prior trading session or a quote more than five minutes away from the benchmark timestamp is excluded. The shared daily loader requires 200 usable bars, which can exclude recent listings. Corporate-action handling and live feed coverage still require validation.
+- **Catalog** contains 112 baskets and 572 distinct company tickers. The 12 additions have a December 3, 2026 effective date, and their membership and sources are stored alongside the preserved V7.4 catalog. Longer windows describe current basket membership over the selected period. Historical, survivorship-adjusted backtests require a point-in-time constituent and security-master history. ETF proxies stay separate from company breadth.
 
 VCP & PEG rows gain two columns taken from the original scanner's ideas: **Leadership** (CORE LEADER / LEADER / EMERGING from 1W, 1M, 3M and 6M momentum, computed from daily history) and **Day vol vs 20D %** (latest session volume against the prior 20 sessions).
 

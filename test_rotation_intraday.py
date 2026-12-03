@@ -55,3 +55,28 @@ def test_close_and_early_close_stop_intraday():
     assert not market_is_open(datetime(2026,11,27,13,0,tzinfo=ET))
     h,q=fixtures()
     assert intraday_metrics(h,q,'SPY',datetime(2026,11,24,16,0,tzinfo=ET))[0].empty
+
+
+def test_premarket_uses_completed_bars_and_switches_at_open():
+    from rotation_intraday import session_quotes_from_bars
+
+    history, _ = fixtures()
+    now = datetime(2026, 11, 24, 9, 29, tzinfo=ET)
+    ticks = pd.DatetimeIndex([
+        '2026-11-23 15:55', '2026-11-24 03:55', '2026-11-24 09:20',
+        '2026-11-24 09:25', '2026-11-24 09:30',
+    ], tz=ET)
+    frames = {s: pd.DataFrame({'Close': [350, 350, price, 350, 350]}, index=ticks)
+              for s, price in [('SPY', 101), ('AAA', 104), ('BBB', 98)]}
+    history['AAA'].loc[pd.Timestamp('2026-11-24')] = 350
+    quotes = session_quotes_from_bars(frames, now, premarket=True)
+    rows, asof = intraday_metrics(history, quotes, 'SPY', now, premarket=True)
+    assert asof.hour == 9 and asof.minute == 25
+    assert rows.set_index('Symbol').loc['AAA', '1D %'] == 4
+    opened = now.replace(hour=9, minute=30)
+    assert intraday_metrics(history, quotes, 'SPY', opened, premarket=True)[0].empty
+    assert intraday_metrics(history, quotes, 'SPY', opened)[0].empty
+    assert session_quotes_from_bars(frames, opened) == {}
+    regular = session_quotes_from_bars(frames, opened.replace(minute=35))
+    assert intraday_metrics(history, regular, 'SPY', opened.replace(minute=35))[1].minute == 35
+    assert not session_quotes_from_bars(frames, now.replace(day=26), premarket=True)

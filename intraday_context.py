@@ -18,15 +18,19 @@ def intraday_bars(raw):
     return frame[~frame.index.duplicated(keep='last')].sort_index()
 
 
-def fetch_intraday(symbols):
+def fetch_intraday(symbols, extended=False):
     import yfinance as yf
-    raw=yf.download(list(symbols),period='5d',interval='5m',auto_adjust=False,
-        group_by='ticker',threads=True,progress=False,prepost=False,timeout=15)
+    from crescent_feeds import yahoo_symbol
+    provider_symbols = {yahoo_symbol(symbol): symbol for symbol in symbols}
+    raw=yf.download(list(provider_symbols),period='5d',interval='5m',auto_adjust=False,
+        group_by='ticker',threads=True,progress=False,prepost=extended,timeout=15)
     frames={}; failures={}
-    for symbol in symbols:
+    if raw is None:
+        raw = pd.DataFrame()
+    for provider_symbol, symbol in provider_symbols.items():
         try:
             if isinstance(raw.columns,pd.MultiIndex):
-                selected=raw[symbol] if symbol in raw.columns.get_level_values(0) else raw.xs(symbol,level=1,axis=1)
+                selected=raw[provider_symbol] if provider_symbol in raw.columns.get_level_values(0) else raw.xs(provider_symbol,level=1,axis=1)
             else:selected=raw if len(symbols)==1 else pd.DataFrame()
             frame=intraday_bars(selected)
         except KeyError:frame=pd.DataFrame()

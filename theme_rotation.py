@@ -1,7 +1,7 @@
 """Coverage-aware observations of the existing curated baskets; no new universe."""
 import pandas as pd
 from crescent_engine import snapshot, finite
-from rotation_themes import THEMES
+from rotation_themes import V74_THEMES as THEMES
 
 
 def theme_symbols(loaded):

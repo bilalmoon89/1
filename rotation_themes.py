@@ -151,4 +151,30 @@ NEW_THEMES = [
 for _t in NEW_THEMES: _t['reviewed']='2026-10-31'
 THEMES.extend(NEW_THEMES)
 THEME_ALIASES={'Managed care & providers':'Managed care insurers'}
-THEME_CATALOG_VERSION='v7.4'
+
+# Preserve the complete predecessor, including the original source for every basket.
+V74_THEMES = deepcopy(THEMES)
+BETA_EFFECTIVE_DATE = '2026-12-03'
+BETA_THEMES = [
+ theme('AI ecosystem','AI infrastructure','NVDA AVGO TSM ANET MSFT GOOGL AMZN META ORCL CRWV VRT ETN','Cross-layer basket spanning silicon, networking, platforms, hosting and facility equipment.',AI),
+ theme('Google TPU ecosystem','AI infrastructure','AVGO GOOGL','Broadcom supplies custom TPUs and Alphabet is the platform operator. Concentrated two-company watchlist.', 'https://investors.broadcom.com/static-files/c906d370-921b-4bc2-bb7b-57877dfcf1ae'),
+ theme('NVIDIA AI systems partners','AI infrastructure','DELL HPE SMCI CSCO','Public OEMs with NVIDIA AI factory offerings. Partnership exposure spans servers, networking and integration.', 'https://docs.nvidia.com/ai-enterprise/ai-factory/ecosystem-integrations/oem-ai-factory-offerings'),
+ theme('AI data center power chain','Power & energy','CEG VST TLN GEV ETN VRT PWR','Power generation, electrical equipment and buildout. Revenue exposure to AI varies across members.', 'https://nvidianews.nvidia.com/news/nvidia-partners-ai-infrastructure-america'),
+ theme('Foundries & advanced packaging','AI infrastructure','TSM UMC GFS AMKR ASX','Contract fabrication, packaging and testing. Technology and geographic exposure differ by operator.',AI),
+ theme('Chip design tools & IP','AI infrastructure','CDNS SNPS ARM','Electronic design automation and licensable chip architecture. Tracks design activity across silicon markets.',AI),
+ theme('Cloud data & observability','Digital platforms','SNOW DDOG MDB ESTC DT','Data platforms, search and observability with usage and subscription exposure. Overlaps broader enterprise cloud.', 'https://www.globalxetfs.com/funds/clou/'),
+ theme('Identity & zero trust','Digital platforms','OKTA ZS PANW NET','Identity, secure access and network security exposure. Diversified vendors share the basket with focused specialists.', 'https://www.globalxetfs.com/funds/bug/'),
+ theme('Warehouse automation','Frontier & defense','SYM TER HON ZBRA ROK','Warehouse systems, industrial automation, and tracking equipment. Exposure varies across diversified members.', 'https://www.globalxetfs.com/funds/botz/'),
+ theme('Electric air taxi developers','Transport','JOBY ACHR EVTL','Electric vertical takeoff developers. Certification, funding and commercialization can dominate returns.', 'https://www.faa.gov/aam'),
+ theme('Cell & gene therapy','Healthcare','CRSP NTLA BEAM EDIT','Gene editing and gene therapy development. Clinical and funding events can dominate the basket.',SECTORS),
+ theme('Rare earth processing & magnets','Materials','MP USAR UUUU','Rare earth separation and related magnet supply-chain exposure, including development-stage projects.',METALS),
+]
+for _t in BETA_THEMES:
+    _t.update(reviewed=BETA_EFFECTIVE_DATE, effective_from=BETA_EFFECTIVE_DATE)
+THEMES.extend(BETA_THEMES)
+THEME_CATALOG_VERSION = 'beta-2026-12-03'
+
+
+def themes_as_of(themes, session):
+    """Filter dated additions by observation session; the archived catalog stays intact."""
+    return [t for t in themes if t.get('effective_from', '') <= str(session)]

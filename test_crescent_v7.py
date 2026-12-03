@@ -6,7 +6,7 @@ import pandas as pd
 from crescent_engine import (complete_daily,normalise,snapshot,regime,Plan,make_plans,
     rank_plans,ten_minute_bars,intraday_vwap,live_check)
 from crescent_feeds import generate_demo,symbols_from_file,seed_universe,read_events,risk_events
-from rotation_themes import THEMES
+from rotation_themes import THEMES, V74_THEMES
 
 ET=ZoneInfo('America/New_York')
 D=datetime(2026,10,30,17,tzinfo=ET)
@@ -34,7 +34,9 @@ def test_original_research_universe_and_themes_preserved():
     a=symbols_from_file('stocks.csv')
     assert len(a)==574
     assert len(pd.read_csv('etfs.csv'))==96
-    assert len(THEMES)==100
+    assert len(V74_THEMES)==100
+    assert THEMES[:100] == V74_THEMES
+    assert len(THEMES) > len(V74_THEMES)
     assert 'LLY' in a and 'PG' in a and 'NVDA' in a
 
 

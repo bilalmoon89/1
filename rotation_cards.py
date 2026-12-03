@@ -26,6 +26,20 @@ CSS='''<style>
 .rot-card small i{font-style:normal;font-family:var(--mono,monospace);color:#F0EDE6}
 .rot-empty{border:1px dashed #2C3A4C;border-radius:5px;padding:6px 9px;font-size:11.5px;color:#A9B6C6}
 @media(max-width:900px){.rot-panels{grid-template-columns:1fr}.rot-card small{white-space:normal}}
+.rot-strength-wrap{max-height:560px;overflow:auto;border:1px solid #2c3a4c;border-radius:8px;background:#101a28;margin:8px 0 14px}
+.rot-strength{width:100%;min-width:540px;border-collapse:separate;border-spacing:0;color:#e1e8f0;font:500 13px var(--sans,sans-serif)}
+.rot-strength thead{position:sticky;top:0;z-index:1;background:#192638;color:#a9b6c6}
+.rot-strength :is(td,th){padding:7px 10px;border-bottom:1px solid #263445;text-align:right;white-space:nowrap}
+.rot-strength th:nth-child(2){text-align:left;color:#f0ede6}
+.rot-strength td:nth-child(3){width:46%}
+.rot-strength th.rot-scale{text-align:justify;text-align-last:justify;font-family:var(--mono,monospace)}
+.rot-strength td{font-family:var(--mono,monospace)}
+.rot-strength tbody tr:nth-child(even){background:#142032}
+.rot-strength .up{color:#45d6a0}.rot-strength .down{color:#f47f8e}
+.rot-axis{position:relative;height:13px;background:#0d1522;border-radius:3px}
+.rot-axis::after{content:'';position:absolute;inset:0 auto 0 50%;width:1px;background:#8090a5}
+.rot-axis i{position:absolute;top:2px;height:9px;background:currentColor;border-radius:2px}
+@media(max-width:650px){.rot-strength :is(td,th){padding:6px}.rot-strength{font-size:11px;min-width:430px}.rot-strength td:nth-child(3){width:34%}}
 </style>'''
 
 
@@ -118,3 +132,36 @@ def leaders_view(leaders):
     for c in ('Leader score','Extension ATR'):
         if c in out:out[c]=out[c].map(lambda v:'—' if pd.isna(v) else f'{v:.1f}')
     return out.reset_index(drop=True)
+
+
+def strength_table(ranking, search='', direction='All'):
+    """Keep the same rank and symmetric scale when the visible rows are filtered."""
+    moves = ranking.Return.dropna()
+    scale = max(moves.abs().max(), 0.01) if len(moves) else 1
+    visible = ranking[ranking.Theme.str.contains(search.strip(), case=False, regex=False)]
+    if direction == 'Gainers':
+        visible = visible[visible.Return.gt(0)]
+    elif direction == 'Losers':
+        visible = visible[visible.Return.lt(0)]
+    rows = []
+    for row in visible.itertuples(index=False):
+        value = row.Return
+        if pd.isna(value):
+            plot, label, tone, rank = '', '—', 'flat', '—'
+        else:
+            tone = 'up' if value > 0 else 'down' if value < 0 else 'flat'
+            width = 50 * abs(value) / scale
+            left = 50 if value >= 0 else 50 - width
+            plot = f'<i class="{tone}" style="left:{left:.5f}%;width:{width:.5f}%"></i>'
+            label, rank = f'{value:+.2f}%', str(int(row.Rank))
+        rising = f'{row.Rising}/{row.Covered}' if row.Covered else '—'
+        rows.append(f'<tr><td>{rank}</td><th scope="row">{escape(row.Theme)}</th>'
+                    f'<td><div class="rot-axis" aria-hidden="true">{plot}</div></td>'
+                    f'<td class="{tone}">{label}</td><td>{row.Covered}/{row.Members}</td><td>{rising}</td></tr>')
+    if not rows:
+        return '<div class="rot-empty">No themes match these filters.</div>'
+    return ('<div class="rot-strength-wrap"><table class="rot-strength" aria-label="Theme strength ranking">'
+            '<thead><tr><th scope="col">Rank</th><th scope="col">Theme</th>'
+            '<th scope="col" class="rot-scale">− <span>0</span> +</th><th scope="col">Return</th>'
+            '<th scope="col">Covered</th><th scope="col">Rising</th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table></div>')
